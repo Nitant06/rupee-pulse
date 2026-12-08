@@ -4,7 +4,7 @@ A clean, responsive personal finance web application built for Indian users to t
 
 Built from scratch using **HTML5, Tailwind CSS, and Vanilla JavaScript**—without frameworks or AI code-completion—to focus on core frontend fundamentals, clean UI architecture, and modular state management.
 
-🔗 **Live Demo:** [https://rupee-pulse.pages.dev](https://rupee-pulse.pages.dev) _(updating live as milestones ship)_
+🔗 **Live Demo:** [https://rupee-pulse.nitant-dev.workers.dev](https://rupee-pulse.nitant-dev.workers.dev) _(updating live as milestones ship)_
 
 ---
 
