@@ -25,7 +25,7 @@ Built from scratch using **HTML5, Tailwind CSS, and Vanilla JavaScript**—witho
   - Transaction entry form and searchable/filterable transactions workspace
   - Loan prepayment parameter sliders (Principal, Interest Rate, Tenure, Extra Monthly Prepayment) and impact comparison layout
   - Live deployment on Cloudflare Pages
-- [ ] **Milestone 2 — Expense State, INR Formatting & Persistence**
+- [x] **Milestone 2 — Expense State, INR Formatting & Persistence**
   - Add, delete, search, and filter transactions dynamically
   - Indian Rupee (`en-IN`) formatting and live KPI recalculation
   - Client-side persistence using `localStorage`
