@@ -5,16 +5,17 @@ import {
   calculateKPIs,
   filterTransactions,
   getCategoryBreakdown,
+  exportTransactionsCSV,
 } from "./transactions.js";
+import { calculateLoanPrepayment } from "./loan.js";
 
 const CATEGORY_COLORS = {
+  Rent: "#10B981",
   Food: "#F97316",
   Transport: "#3B82F6",
-  Shopping: "#A855F7",
-  Bills: "#EAB308",
-  Entertainment: "#EC4899",
-  Health: "#14B8A6",
-  Education: "#6366F1",
+  Utilities: "#EAB308",
+  Freelance: "#06B6D4",
+  Salary: "#14B8A6",
   Other: "#64748B",
 };
 
@@ -144,7 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
 
     // Generate the conic-gradient segments.
-    let currentAngle = -90;
+    let currentAngle = 0;
 
     const gradientStops = chartData.map((item) => {
       const startAngle = currentAngle;
@@ -278,6 +279,111 @@ document.addEventListener("DOMContentLoaded", () => {
     renderTransactionList();
     renderSpendingChart();
   }
+
+  function bindSliderAndInput(sliderEl, inputEl, min, max, onUpdate) {
+    if (!sliderEl || !inputEl) return;
+
+    sliderEl.addEventListener("input", () => {
+      inputEl.value = sliderEl.value;
+      onUpdate();
+    });
+
+    inputEl.addEventListener("input", () => {
+      const val = parseFloat(inputEl.value);
+      if (isNaN(val)) return;
+
+      const clamped = Math.min(Math.max(val, min), max);
+      sliderEl.value = clamped;
+      onUpdate();
+    });
+
+    inputEl.addEventListener("blur", () => {
+      const val = parseFloat(inputEl.value);
+      const clamped = isNaN(val) ? min : Math.min(Math.max(val, min), max);
+      inputEl.value = clamped;
+      sliderEl.value = clamped;
+      onUpdate();
+    });
+  }
+
+  function renderLoanSummary() {
+    const principal =
+      parseFloat(document.getElementById("loan-principal-input")?.value) || 0;
+    const annualRate =
+      parseFloat(document.getElementById("loan-rate-input")?.value) || 0;
+    const tenureYears =
+      parseFloat(document.getElementById("loan-tenure-input")?.value) || 1;
+    const extraMonthly =
+      parseFloat(document.getElementById("loan-prepay-input")?.value) || 0;
+
+    const {
+      standardEMI,
+      standardTotalInterest,
+      prepayMonthlyOutflow,
+      prepayTotalInterest,
+      interestSaved,
+      timeSavedText,
+    } = calculateLoanPrepayment({
+      principal,
+      annualRate,
+      tenureYears,
+      extraMonthly,
+    });
+
+    const setText = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+
+    setText("loan-interest-saved", formatINR(interestSaved));
+    setText("loan-time-saved", `Time Saved: ${timeSavedText}`);
+    setText("loan-standard-emi", formatINR(standardEMI));
+    setText("loan-standard-interest", formatINR(standardTotalInterest));
+    setText("loan-prepay-outflow", formatINR(prepayMonthlyOutflow));
+    setText("loan-prepay-interest", formatINR(prepayTotalInterest));
+  }
+
+  bindSliderAndInput(
+    document.getElementById("loan-principal-slider"),
+    document.getElementById("loan-principal-input"),
+    100000,
+    10000000,
+    renderLoanSummary,
+  );
+
+  bindSliderAndInput(
+    document.getElementById("loan-rate-slider"),
+    document.getElementById("loan-rate-input"),
+    5,
+    18,
+    renderLoanSummary,
+  );
+
+  bindSliderAndInput(
+    document.getElementById("loan-tenure-slider"),
+    document.getElementById("loan-tenure-input"),
+    1,
+    30,
+    renderLoanSummary,
+  );
+
+  bindSliderAndInput(
+    document.getElementById("loan-prepay-slider"),
+    document.getElementById("loan-prepay-input"),
+    0,
+    100000,
+    renderLoanSummary,
+  );
+
+  const exportCsvBtn = document.getElementById("export-csv-btn");
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener("click", () =>
+      exportTransactionsCSV(transactions),
+    );
+  }
+
+  // Run immediately on load so default ₹25,00,000 math displays right away
+  renderLoanSummary();
 
   // 1. Form Submit: Validate & Add New Transaction
   txForm.addEventListener("submit", (e) => {

@@ -88,3 +88,39 @@ export function getCategoryBreakdown(transactions) {
     }))
     .sort((a, b) => b.amount - a.amount);
 }
+
+export function exportTransactionsCSV(transactions = []) {
+  const headers = ["Date", "Title", "Type", "Category", "Amount (INR)"];
+
+  const escapeCSV = (val) => {
+    if (val === null || val === undefined) return '""';
+    return `"${String(val).replaceAll('"', '""')}"`;
+  };
+
+  // Map each transaction into a CSV-safe row
+  const rows = transactions.map((tx) =>
+    [
+      escapeCSV(tx.date),
+      escapeCSV(tx.title),
+      escapeCSV(tx.type),
+      escapeCSV(tx.category),
+      tx.amount ?? 0,
+    ].join(","),
+  );
+
+  const csvContent = [headers.join(","), ...rows].join("\n");
+
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "rupee-pulse-transactions.csv";
+  link.style.display = "none";
+
+  document.body.appendChild(link);
+  link.click();
+
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}

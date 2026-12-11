@@ -30,7 +30,7 @@ Built from scratch using **HTML5, Tailwind CSS, and Vanilla JavaScript**—witho
   - Indian Rupee (`en-IN`) formatting and live KPI recalculation
   - Client-side persistence using `localStorage`
   - Visual category spending breakdown chart
-- [ ] **Milestone 3 — Loan Prepayment Math Engine & CSV Export**
+- [x] **Milestone 3 — Loan Prepayment Math Engine & CSV Export**
   - Accurate EMI & month-by-month amortization calculation with extra prepayment impact
   - Synchronized range sliders and numeric inputs
   - 1-click CSV export for transaction records
